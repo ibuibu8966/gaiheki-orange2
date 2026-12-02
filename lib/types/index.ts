@@ -1,7 +1,7 @@
 // lib/types/index.ts
 // 共通型定義ファイル
 
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '@/src/generated/prisma/client';
 
 // ===== Partner 関連 =====
 

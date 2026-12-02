@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ArticleCategory } from "@prisma/client";
+import { ArticleCategory } from "@/src/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { sanitizeArticle } from "@/lib/sanitize-article";
 

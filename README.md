@@ -23,8 +23,12 @@ src/
 ## 🚀 セットアップ
 
 ### 1. 依存関係のインストール
+
+Node.js 20系は20.19以降、22系は22.12以降、または24以降を使用します。
+
 ```bash
 npm install
+npm run prisma:generate
 ```
 
 ### 2. 環境変数の設定
@@ -54,10 +58,10 @@ BCRYPT_SALT_ROUNDS=12
 
 #### オプション A: マイグレーション使用（推奨）
 ```bash
-# マイグレーションを実行（初回は自動的にseedも実行されます）
+# マイグレーションを実行
 npm run prisma:migrate
 
-# または、手動でseedを実行
+# 初期データが必要な場合に実行
 npm run prisma:seed
 ```
 

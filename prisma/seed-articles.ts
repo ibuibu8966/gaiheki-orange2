@@ -1,6 +1,6 @@
-import { PrismaClient, ArticleCategory } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import 'dotenv/config';
+import { prisma } from '../lib/prisma';
+import { ArticleCategory } from "../src/generated/prisma/enums";
 
 async function main() {
   console.log("Start seeding articles...");

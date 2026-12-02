@@ -2,6 +2,11 @@
   "name": "gaiheki",
   "version": "0.1.0",
   "private": true,
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.5"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,16 +20,14 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:status": "prisma migrate status",
     "prisma:migrate:reset": "prisma migrate reset",
-    "prisma:seed": "tsx prisma/seed.ts",
+    "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
     "admin:create": "tsx scripts/create-default-admin.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@prisma/client": "^6.14.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-avatar": "^1.1.11",
@@ -47,6 +50,7 @@
     "bcryptjs": "^3.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dotenv": "18.0.10",
     "iron-session": "^8.0.4",
     "jose": "^6.1.0",
     "jsonwebtoken": "^9.0.2",
@@ -58,7 +62,7 @@
     "next-auth": "^5.0.0-beta.30",
     "next-themes": "^0.4.6",
     "pdfkit": "^0.17.2",
-    "prisma": "^6.14.0",
+    "prisma": "7.10.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.71.1",
@@ -77,7 +81,6 @@
     "@types/bcrypt": "^6.0.0",
     "@types/bcryptjs": "^3.0.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/react-pdf": "^6.2.0",
     "@types/sanitize-html": "^2.16.2",
     "cross-env": "^10.0.0",
     "eslint": "^9",

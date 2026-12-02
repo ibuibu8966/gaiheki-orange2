@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { InquiryStatus } from "@prisma/client";
+import { InquiryStatus } from "@/src/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 
 // 問い合わせ詳細取得

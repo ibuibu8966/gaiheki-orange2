@@ -1,6 +1,6 @@
-import { PrismaClient, ApplicationStatus, Prefecture } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import 'dotenv/config';
+import { prisma } from '../lib/prisma';
+import { ApplicationStatus, Prefecture } from '../src/generated/prisma/enums';
 
 async function main() {
   console.log('🌱 Starting applications seed...');

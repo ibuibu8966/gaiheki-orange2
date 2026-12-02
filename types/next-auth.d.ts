@@ -1,5 +1,5 @@
 import "next-auth"
-import { AdminRole } from "@prisma/client"
+import type { AdminRole } from "@/src/generated/prisma/enums"
 
 declare module "next-auth" {
   interface User {

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { InquiryStatus } from '@prisma/client';
+import { InquiryStatus } from '@/src/generated/prisma/enums';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import type { InquiryWhereInput } from '@/lib/types';

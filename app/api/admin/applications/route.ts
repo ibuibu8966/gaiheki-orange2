@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
-import { ApplicationStatus } from '@prisma/client';
+import { ApplicationStatus } from '@/src/generated/prisma/enums';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcrypt';

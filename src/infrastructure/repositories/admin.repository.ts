@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@/src/generated/prisma/client';
 import { IAdminRepository } from '../../domain/repositories/admin.repository.interface';
 import {
   AdminEntity,

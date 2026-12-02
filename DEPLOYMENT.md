@@ -40,7 +40,7 @@ DIRECT_URL="postgresql://postgres.[project-ref]:[password]@db.[project-ref].supa
 
 ```bash
 # 環境変数を設定（本番用のDATABASE_URLとDIRECT_URLを使用）
-# .env.productionファイルを作成するか、直接環境変数を設定
+# .envに記入するか、シェルの環境変数に設定
 
 # Prismaクライアントの生成
 npm run prisma:generate

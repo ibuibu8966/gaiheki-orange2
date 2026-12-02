@@ -1,7 +1,7 @@
-import { PrismaClient, AdminRole } from '@prisma/client';
+import 'dotenv/config';
+import { prisma } from '../lib/prisma';
+import { AdminRole } from '../src/generated/prisma/enums';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Starting seed...');

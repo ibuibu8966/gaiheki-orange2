@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ArticleCategory } from '@prisma/client';
+import { ArticleCategory } from '@/src/generated/prisma/enums';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ConstructionType, CurrentSituation, FloorArea, Prefecture, Prisma } from '@prisma/client';
+import { ConstructionType, CurrentSituation, FloorArea, Prefecture, Prisma } from '@/src/generated/prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { generateDiagnosisNumber } from '@/lib/utils/diagnosisNumber';

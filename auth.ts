@@ -2,7 +2,7 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
-import type { AdminRole } from "@prisma/client"
+import type { AdminRole } from "@/src/generated/prisma/enums"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
