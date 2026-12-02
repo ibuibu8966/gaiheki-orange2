@@ -77,14 +77,7 @@ npm run dev
 
 ## 🔑 ログイン情報
 
-seedで作成される管理者アカウント：
-
-| ユーザー名 | メールアドレス | パスワード | ロール |
-|------------|----------------|------------|--------|
-| `admin` | admin@gaiheki.com | `admin123` | SUPER_ADMIN |
-| `dev_admin` | dev@gaiheki.com | `dev123` | ADMIN |
-| `operator` | operator@gaiheki.com | `operator123` | OPERATOR |
-
+初回に `npm run prisma:seed` または `npm run admin:create` を実行する場合は、`DEFAULT_ADMIN_PASSWORD` に12文字以上・72バイト以内のパスワードを設定してください。作成される管理者のユーザー名は `admin` です。
 アクセス先：`http://localhost:3000/auth/admin-login`
 
 ## 📚 利用可能なスクリプト

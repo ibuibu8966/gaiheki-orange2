@@ -20,18 +20,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       authorize: async (credentials) => {
         try {
           if (!credentials?.username || !credentials?.password) {
-            console.log("[Auth] Missing credentials")
             return null
           }
 
-          console.log("[Auth] Attempting admin login for:", credentials.username)
 
           const admin = await prisma.admin.findUnique({
             where: { username: credentials.username as string },
           })
 
           if (!admin || !admin.isActive) {
-            console.log("[Auth] Admin not found or inactive")
             return null
           }
 
@@ -41,7 +38,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           )
 
           if (!isValidPassword) {
-            console.log("[Auth] Invalid password")
             return null
           }
 
@@ -51,7 +47,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             data: { lastLoginAt: new Date() },
           })
 
-          console.log("[Auth] Admin login successful:", admin.username)
 
           return {
             id: admin.id.toString(),
@@ -76,18 +71,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       authorize: async (credentials) => {
         try {
           if (!credentials?.email || !credentials?.password) {
-            console.log("[Auth] Missing partner credentials")
             return null
           }
 
-          console.log("[Auth] Attempting partner login for:", credentials.email)
 
           const partner = await prisma.partners.findUnique({
             where: { login_email: credentials.email as string },
           })
 
           if (!partner || !partner.is_active) {
-            console.log("[Auth] Partner not found or inactive")
             return null
           }
 
@@ -97,7 +89,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           )
 
           if (!isValidPassword) {
-            console.log("[Auth] Invalid partner password")
             return null
           }
 
@@ -107,7 +98,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             data: { last_login_at: new Date() },
           })
 
-          console.log("[Auth] Partner login successful:", partner.username)
 
           return {
             id: partner.id.toString(),

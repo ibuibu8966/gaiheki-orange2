@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ArticleCategory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { sanitizeArticle } from "@/lib/sanitize-article";
 
 // コラム詳細取得
 export async function GET(
@@ -113,7 +114,7 @@ export async function PATCH(
     if (thumbnailImage !== undefined)
       updateData.thumbnail_image = thumbnailImage;
     if (category !== undefined) updateData.category = category as ArticleCategory;
-    if (content !== undefined) updateData.content = content;
+    if (typeof content === "string") updateData.content = sanitizeArticle(content);
     if (isPublished !== undefined) updateData.is_published = isPublished;
     if (sortOrder !== undefined) updateData.sort_order = sortOrder;
     if (postName !== undefined) updateData.post_name = postName;

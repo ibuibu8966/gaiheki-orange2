@@ -15,14 +15,17 @@ async function createDefaultAdmin() {
       return;
     }
 
-    // パスワードをハッシュ化
-    const passwordHash = await bcrypt.hash('admin123', 12);
+    const password = process.env.DEFAULT_ADMIN_PASSWORD;
+    if (!password || password.length < 12 || Buffer.byteLength(password) > 72) {
+      throw new Error('DEFAULT_ADMIN_PASSWORD に12文字以上・72バイト以内のパスワードを設定してください');
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
 
     // デフォルトの管理者アカウントを作成
     const admin = await prisma.admin.create({
       data: {
         username: 'admin',
-        email: 'admin@gaiheki.com',
+        email: process.env.DEFAULT_ADMIN_EMAIL || 'admin@gaiheki.com',
         passwordHash,
         role: 'SUPER_ADMIN',
       },
@@ -33,9 +36,9 @@ async function createDefaultAdmin() {
     console.log(`ユーザー名: ${admin.username}`);
     console.log(`メール: ${admin.email}`);
     console.log(`ロール: ${admin.role}`);
-    console.log('パスワード: admin123');
   } catch (error) {
     console.error('管理者アカウントの作成に失敗しました:', error);
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

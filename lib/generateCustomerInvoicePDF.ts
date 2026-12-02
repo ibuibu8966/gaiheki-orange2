@@ -132,7 +132,7 @@ export function generateCustomerInvoicePDF(invoice: CustomerInvoiceData): Buffer
       fontSize: 9,
     },
     columnStyles: {
-      0: { cellWidth: 70 },
+      0: { cellWidth: 'auto' },
       1: { cellWidth: 20, halign: 'right' },
       2: { cellWidth: 20, halign: 'center' },
       3: { cellWidth: 35, halign: 'right' },

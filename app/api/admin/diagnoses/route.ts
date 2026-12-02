@@ -1,54 +1,60 @@
 import { NextResponse } from 'next/server';
+import { ConstructionType, CurrentSituation, FloorArea, Prefecture, Prisma } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { generateDiagnosisNumber } from '@/lib/utils/diagnosisNumber';
 import type { DiagnosisWhereInput } from '@/lib/types';
 import { diagnosisFormSchema } from '@/lib/validations/forms';
 
+const createDiagnosisSchema = diagnosisFormSchema.extend({
+  prefecture: z.enum(Prefecture),
+  floorArea: z.enum(FloorArea),
+  currentSituation: z.enum(CurrentSituation),
+  constructionType: z.enum(ConstructionType),
+  inquiryType: z.string().max(50).optional(),
+});
+
 // POST: 診断依頼新規作成
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-
-    // Zodバリデーション
-    const result = diagnosisFormSchema.safeParse(body);
+    const result = createDiagnosisSchema.safeParse(await request.json().catch(() => null));
     if (!result.success) {
       return NextResponse.json(
-        { success: false, error: result.error.errors[0].message },
+        { success: false, error: result.error.issues[0].message },
         { status: 400 }
       );
     }
 
     const { name, phone, email, prefecture, floorArea, currentSituation, constructionType, inquiryType, remarks } = result.data;
-    const { designatedPartnerId } = body;
 
-    // 診断番号を生成
-    const diagnosisNumber = await generateDiagnosisNumber();
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const diagnosis = await prisma.diagnosis_requests.create({
+          data: {
+            diagnosis_number: await generateDiagnosisNumber(),
+            customer_name: name,
+            customer_phone: phone,
+            customer_email: email || null,
+            prefecture,
+            floor_area: floorArea,
+            current_situation: currentSituation,
+            construction_type: constructionType,
+            inquiry_type: inquiryType || null,
+            remarks: remarks || null,
+            updated_at: new Date(),
+          },
+        });
 
-    // 診断依頼を作成（顧客情報は直接保存）
-    const diagnosis = await prisma.diagnosis_requests.create({
-      data: {
-        diagnosis_number: diagnosisNumber,
-        customer_name: name,
-        customer_phone: phone,
-        customer_email: email || null,
-        prefecture: prefecture,
-        floor_area: floorArea || 'UNKNOWN',
-        current_situation: currentSituation || 'CONSIDERING_CONSTRUCTION',
-        construction_type: constructionType || 'EXTERIOR_PAINTING',
-        designated_partner_id: designatedPartnerId || null,
-        inquiry_type: inquiryType || null,
-        remarks: remarks || null,
-        updated_at: new Date()
+        return NextResponse.json({
+          success: true,
+          data: { id: diagnosis.id, diagnosisNumber: diagnosis.diagnosis_number },
+        });
+      } catch (error) {
+        if (attempt >= 5 || !(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
+          throw error;
+        }
       }
-    });
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: diagnosis.id,
-        diagnosisNumber: diagnosis.diagnosis_number
-      }
-    });
+    }
 
   } catch (error) {
     console.error('Diagnosis creation error:', error);

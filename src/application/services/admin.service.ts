@@ -11,17 +11,18 @@ import {
 } from '../../domain/entities/admin.entity';
 
 export class AdminService implements IAdminService {
-  private readonly jwtSecret: string;
+  private readonly jwtSecret: string | undefined;
   private readonly saltRounds: number;
   private readonly jwtExpiresIn: string | number;
 
   constructor(private adminRepository: IAdminRepository) {
-    this.jwtSecret = process.env.JWT_SECRET || 'default-secret';
+    this.jwtSecret = process.env.JWT_SECRET;
     this.saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '12');
     this.jwtExpiresIn = process.env.JWT_EXPIRES_IN || '24h';
   }
 
   async login(data: AdminLoginDto): Promise<AdminLoginResponseDto> {
+    if (!this.jwtSecret) return { success: false, message: '認証が構成されていません' };
     try {
       // ユーザー名でアドミンを検索
       const admin = await this.adminRepository.findByUsername(data.username);
@@ -94,6 +95,7 @@ export class AdminService implements IAdminService {
   }
 
   async logout(token: string): Promise<boolean> {
+    if (!this.jwtSecret) return false;
     try {
       const decoded = jwt.verify(token, this.jwtSecret) as jwt.JwtPayload & {
         sessionId: string
@@ -129,6 +131,7 @@ export class AdminService implements IAdminService {
   }
 
   async validateToken(token: string): Promise<AdminEntity | null> {
+    if (!this.jwtSecret) return null;
     try {
       const decoded = jwt.verify(token, this.jwtSecret) as jwt.JwtPayload & {
         sessionId: string;

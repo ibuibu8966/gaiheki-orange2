@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'node:crypto';
+import { ApplicationStatus } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcrypt';
 import type { ApplicationWhereInput } from '@/lib/types';
@@ -15,7 +18,11 @@ export async function GET(request: Request) {
 
     // ステータスフィルター
     if (status && status !== 'all') {
-      where.application_status = status;
+      const parsedStatus = z.enum(ApplicationStatus).safeParse(status);
+      if (!parsedStatus.success) {
+        return NextResponse.json({ success: false, error: '無効な申請ステータスです' }, { status: 400 });
+      }
+      where.application_status = parsedStatus.data;
     }
 
     // 検索条件
@@ -144,7 +151,7 @@ export async function PATCH(request: Request) {
 
         if (!existingPartner) {
           // ランダムな初期パスワードを生成（後でパスワード設定機能を追加する想定）
-          const tempPassword = Math.random().toString(36).slice(-12);
+          const tempPassword = randomBytes(24).toString('base64url');
           const passwordHash = await bcrypt.hash(tempPassword, 10);
 
           // Partnersテーブルに登録

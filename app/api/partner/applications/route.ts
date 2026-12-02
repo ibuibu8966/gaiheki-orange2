@@ -1,28 +1,18 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { partnerRegistrationSchema } from '@/lib/validations/forms';
 
 // POST: 加盟店申請を作成
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const {
-      companyName,
-      representativeName,
-      address,
-      phone,
-      email,
-      website,
-      businessContent,
-      appealPoints
-    } = body;
-
-    // 必須フィールドチェック
-    if (!companyName || !representativeName || !address || !phone || !email) {
+    const result = partnerRegistrationSchema.safeParse(await request.json().catch(() => null));
+    if (!result.success) {
       return NextResponse.json(
-        { success: false, error: '必須項目を入力してください' },
+        { success: false, error: result.error.issues[0].message },
         { status: 400 }
       );
     }
+    const { companyName, representativeName, address, phone, email, website, businessContent, appealPoints } = result.data;
 
     // 申請を作成
     const application = await prisma.partner_applications.create({
@@ -54,7 +44,6 @@ export async function POST(request: Request) {
       {
         success: false,
         error: '申請の送信に失敗しました',
-        message: error instanceof Error ? error.message : 'Unknown error'
       },
       { status: 500 }
     );

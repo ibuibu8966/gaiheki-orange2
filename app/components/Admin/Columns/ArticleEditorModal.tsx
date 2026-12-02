@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
 import SimpleRichEditor from "./SimpleRichEditor";
 
 interface ArticleEditorModalProps {
@@ -26,7 +25,6 @@ const ArticleEditorModal = ({
   onClose,
   onSave,
 }: ArticleEditorModalProps) => {
-  const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState("");
@@ -35,8 +33,6 @@ const ArticleEditorModal = ({
   const [thumbnailImage, setThumbnailImage] = useState("");
   const [isPublished, setIsPublished] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const adminId = session?.user?.id ? parseInt(session.user.id) : null;
 
   useEffect(() => {
     if (articleId) {
@@ -88,8 +84,6 @@ const ArticleEditorModal = ({
       };
 
       if (!articleId) {
-        // 新規作成時はadminIdとpostNameが必要
-        payload.adminId = adminId;
         payload.postName = generateSlug(title);
       }
 

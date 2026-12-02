@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { InquiryStatus } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import type { InquiryWhereInput } from '@/lib/types';
 import { contactFormSchema } from '@/lib/validations/forms';
@@ -14,7 +16,11 @@ export async function GET(request: Request) {
 
     // ステータスフィルター
     if (status && status !== 'all') {
-      where.inquiry_status = status;
+      const parsedStatus = z.enum(InquiryStatus).safeParse(status);
+      if (!parsedStatus.success) {
+        return NextResponse.json({ success: false, error: '無効な問い合わせステータスです' }, { status: 400 });
+      }
+      where.inquiry_status = parsedStatus.data;
     }
 
     // 検索条件（顧客情報はinquiriesテーブルに直接保存）
@@ -71,13 +77,10 @@ export async function GET(request: Request) {
 // POST: 問い合わせ新規作成
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-
-    // Zodバリデーション
-    const result = contactFormSchema.safeParse(body);
+    const result = contactFormSchema.safeParse(await request.json().catch(() => null));
     if (!result.success) {
       return NextResponse.json(
-        { success: false, error: result.error.errors[0].message },
+        { success: false, error: result.error.issues[0].message },
         { status: 400 }
       );
     }
