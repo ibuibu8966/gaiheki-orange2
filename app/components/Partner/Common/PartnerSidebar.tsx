@@ -56,7 +56,6 @@ const PartnerSidebar = () => {
       title="加盟店ダッシュボード"
       menuItems={menuItems}
       onLogout={handleLogout}
-      onHomeClick={() => router.push("/")}
     />
   );
 };

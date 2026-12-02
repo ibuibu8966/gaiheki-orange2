@@ -87,7 +87,6 @@ const AdminSidebar = () => {
       title="管理ダッシュボード"
       menuItems={menuItems}
       onLogout={handleLogout}
-      onHomeClick={() => router.push("/")}
     />
   );
 };

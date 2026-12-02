@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 interface Column<T> {
-  key: keyof T | string;
+  key: keyof T;
   label: string;
   render?: (item: T) => ReactNode;
   hideOnMobile?: boolean;
@@ -67,7 +67,7 @@ function EmptyState({ message }: { message: string }) {
   );
 }
 
-export function ResponsiveTable<T extends Record<string, unknown>>({
+export function ResponsiveTable<T extends object>({
   data,
   columns,
   keyField,
@@ -123,7 +123,7 @@ export function ResponsiveTable<T extends Record<string, unknown>>({
               {sortedColumns.map((column) => {
                 const value = column.render
                   ? column.render(item)
-                  : String(item[column.key as keyof T] ?? "-");
+                  : String(item[column.key] ?? "-");
 
                 return (
                   <div
@@ -189,7 +189,7 @@ export function ResponsiveTable<T extends Record<string, unknown>>({
               >
                 {column.render
                   ? column.render(item)
-                  : String(item[column.key as keyof T] ?? "-")}
+                  : String(item[column.key] ?? "-")}
               </TableCell>
             ))}
           </TableRow>

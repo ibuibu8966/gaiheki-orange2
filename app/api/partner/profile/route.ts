@@ -1,7 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcrypt';
 import { auth } from '@/auth';
+import { Prefecture } from '@/src/generated/prisma/enums';
+import type { Prisma } from '@/src/generated/prisma/client';
+
+const optionalText = z.string().optional();
+const nullableText = z.string().nullish();
+const profilePatchSchema = z.object({
+  companyName: optionalText,
+  representativeName: optionalText,
+  phone: optionalText,
+  fax: nullableText,
+  website: nullableText,
+  address: optionalText,
+  businessHours: nullableText,
+  holidays: nullableText,
+  businessContent: optionalText,
+  appeal: optionalText,
+  loginEmail: nullableText,
+  newPassword: nullableText,
+  serviceAreas: z.array(z.enum(Prefecture)).nullish(),
+  invoiceRegistrationNumber: nullableText,
+  bankName: nullableText,
+  bankBranchName: nullableText,
+  bankAccountType: nullableText,
+  bankAccountNumber: nullableText,
+  bankAccountHolder: nullableText,
+  monthlyDesiredLeads: z.number().int().nullish(),
+});
+
+function emptyToNull(value: string | null | undefined) {
+  return value === '' ? null : value;
+}
 
 // GET: 加盟店の会社情報を取得
 export async function GET() {
@@ -90,7 +122,14 @@ export async function PATCH(request: NextRequest) {
     }
     const currentPartnerId = parseInt(session.user.id);
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    const parsed = profilePatchSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({
+        success: false,
+        error: '会社情報の入力内容を確認してください',
+      }, { status: 400 });
+    }
     const {
       companyName,
       representativeName,
@@ -112,7 +151,7 @@ export async function PATCH(request: NextRequest) {
       bankAccountNumber,
       bankAccountHolder,
       monthlyDesiredLeads
-    } = body;
+    } = parsed.data;
 
     // パートナーの存在確認
     const partner = await prisma.partners.findUnique({
@@ -128,7 +167,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     // partnersテーブルの更新（パスワード、ログインメールアドレス、月間希望件数）
-    const partnersUpdateData: Record<string, string | number | null> = {};
+    const partnersUpdateData: Prisma.partnersUpdateInput = {};
 
     if (newPassword && newPassword.trim() !== '') {
       const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -158,60 +197,61 @@ export async function PATCH(request: NextRequest) {
       partnersUpdateData.login_email = loginEmail;
     }
 
-    if (Object.keys(partnersUpdateData).length > 0) {
-      await prisma.partners.update({
-        where: { id: currentPartnerId },
-        data: partnersUpdateData
-      });
-    }
+    const detailsUpdateData: Prisma.partner_detailsUpdateInput = {
+      company_name: companyName,
+      representative_name: representativeName,
+      phone_number: phone,
+      fax_number: emptyToNull(fax),
+      website_url: emptyToNull(website),
+      address,
+      business_hours: emptyToNull(businessHours),
+      closed_days: emptyToNull(holidays),
+      business_description: businessContent,
+      appeal_text: appeal,
+      invoice_registration_number: emptyToNull(invoiceRegistrationNumber),
+      bank_name: emptyToNull(bankName),
+      bank_branch_name: emptyToNull(bankBranchName),
+      bank_account_type: emptyToNull(bankAccountType),
+      bank_account_number: emptyToNull(bankAccountNumber),
+      bank_account_holder: emptyToNull(bankAccountHolder),
+    };
 
-    // partner_detailsを更新
-    if (partner.partner_details) {
-      await prisma.partner_details.update({
-        where: { partner_id: currentPartnerId },
-        data: {
-          company_name: companyName,
-          representative_name: representativeName,
-          phone_number: phone,
-          fax_number: fax || null,
-          website_url: website || null,
-          address,
-          business_hours: businessHours || null,
-          closed_days: holidays || null,
-          business_description: businessContent,
-          appeal_text: appeal,
-          invoice_registration_number: invoiceRegistrationNumber || null,
-          bank_name: bankName || null,
-          bank_branch_name: bankBranchName || null,
-          bank_account_type: bankAccountType || null,
-          bank_account_number: bankAccountNumber || null,
-          bank_account_holder: bankAccountHolder || null
-        }
-      });
-    }
-
-    // 対応エリアを更新
-    if (serviceAreas && Array.isArray(serviceAreas)) {
-      // 既存の対応エリアを削除
-      await prisma.partner_prefectures.deleteMany({
-        where: { partner_id: currentPartnerId }
-      });
-
-      // 新しい対応エリアを追加
-      if (serviceAreas.length > 0) {
-        await prisma.partner_prefectures.createMany({
-          data: serviceAreas.map((area: string) => ({
-            partner_id: currentPartnerId,
-            supported_prefecture: area,
-            updated_at: new Date()
-          }))
+    const updatedPartner = await prisma.$transaction(async (tx) => {
+      const updatedAt = new Date();
+      if (serviceAreas || Object.keys(partnersUpdateData).length > 0) {
+        await tx.partners.update({
+          where: { id: currentPartnerId },
+          data: { ...partnersUpdateData, updated_at: updatedAt },
         });
       }
-    }
 
-    const updatedPartner = await prisma.partners.findUnique({
-      where: { id: currentPartnerId },
-      include: { partner_details: true }
+      if (partner.partner_details && Object.values(detailsUpdateData).some((value) => value !== undefined)) {
+        await tx.partner_details.update({
+          where: { partner_id: currentPartnerId },
+          data: { ...detailsUpdateData, updated_at: updatedAt },
+        });
+      }
+
+      if (serviceAreas) {
+        await tx.partner_prefectures.deleteMany({
+          where: { partner_id: currentPartnerId },
+        });
+        if (serviceAreas.length > 0) {
+          await tx.partner_prefectures.createMany({
+            data: [...new Set(serviceAreas)].map((area) => ({
+              partner_id: currentPartnerId,
+              supported_prefecture: area,
+              updated_at: updatedAt,
+            })),
+          });
+        }
+      }
+
+      return tx.partners.findUnique({
+        where: { id: currentPartnerId },
+        include: { partner_details: true },
+        omit: { password_hash: true },
+      });
     });
 
     return NextResponse.json({

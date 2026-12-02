@@ -15,14 +15,12 @@ interface ResponsiveSidebarProps {
   title: string;
   menuItems: MenuItem[];
   onLogout: () => void;
-  onHomeClick: () => void;
 }
 
 export const ResponsiveSidebar = ({
   title,
   menuItems,
   onLogout,
-  onHomeClick,
 }: ResponsiveSidebarProps) => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -171,11 +169,9 @@ export const ResponsiveSidebar = ({
 
         {/* フッター */}
         <div className="p-2 lg:p-4 border-t border-gray-200 space-y-1 lg:space-y-2">
-          <button
-            onClick={() => {
-              onHomeClick();
-              isMobile && setIsOpen(false);
-            }}
+          <Link
+            href="/"
+            onClick={() => isMobile && setIsOpen(false)}
             className={`
               w-full flex items-center
               px-3 lg:px-4 py-3
@@ -190,7 +186,7 @@ export const ResponsiveSidebar = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
             {(!isCollapsed || isMobile) && <span className="ml-3 text-sm lg:text-base">トップに戻る</span>}
-          </button>
+          </Link>
           <button
             onClick={() => {
               onLogout();
