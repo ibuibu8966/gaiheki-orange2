@@ -34,6 +34,8 @@ DATABASE_URL="postgresql://postgres.[project-ref]:[password]@aws-0-ap-northeast-
 DIRECT_URL="postgresql://postgres.[project-ref]:[password]@db.[project-ref].supabase.co:5432/postgres"
 ```
 
+アプリはSupabaseの接続先で公式CAを使い、TLS証明書とホスト名を検証します。CAの入手先はSupabaseのDatabase SettingsにあるSSL Configurationです。
+
 #### 1.3 データベースのマイグレーション
 
 ローカル環境で以下を実行：
